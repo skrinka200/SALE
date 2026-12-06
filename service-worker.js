@@ -3,6 +3,8 @@ const CACHE_NAME = "SALE-v1";
 
 const FILES = [
     "./",
+    "./style.css",
+    "./app.js",
     "./neon_capital.html",
     "./manifest.json",
     "./icon-192.png",

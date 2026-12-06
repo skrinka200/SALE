@@ -39,3 +39,4 @@ function resetGame(){if(!confirm('Opravdu chceš smazat postup a začít znovu?'
 setInterval(()=>{let rent=state.owned.reduce((s,id)=>s+properties.find(p=>p.id===id).rent,0);if(rent){state.cash+=rent;record('Výnos z nemovitostí',rent,'in');render()}},60000);
 setInterval(()=>{assets.forEach(a=>{const drift=(Math.random()-.47)*.018;a.price=Math.max(100,a.price*(1+drift));a.change=Math.max(-9,Math.min(9,a.change+(Math.random()-.5)*.5))});render()},9000);
 render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js').catch(error=>console.error('Service worker registration failed:',error))})}

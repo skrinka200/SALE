@@ -1,8 +1,9 @@
 
-const CACHE_NAME = "SALE-v1";
+const CACHE_NAME = "SALE-v2";
 
 const FILES = [
     "./",
+    "./index.html",
     "./style.css",
     "./app.js",
     "./neon_capital.html",

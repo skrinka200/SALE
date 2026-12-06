@@ -1,8 +1,8 @@
 
 {
-  "name": "SALE",
-  "short_name": "SALE",
-  "description": "Digitální herní peněženka",
+  "name": "NEON CAPITAL",
+  "short_name": "NEON",
+  "description": "Herní simulátor NEON CAPITAL",
   "start_url": "./neon_capital.html",
   "scope": "./",
   "display": "standalone",

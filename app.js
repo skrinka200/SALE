@@ -25,6 +25,9 @@ const assets = [
     symbol: 'NFT',
     icon: '🪐',
     class: 'nft',
+    artClass: 'nft-cosmic',
+    collection: 'Cosmic Apes',
+    rarity: 'Legendární',
     price: 7800,
     change: 5.8
   },
@@ -34,8 +37,59 @@ const assets = [
     symbol: 'NFT',
     icon: '👑',
     class: 'nft',
+    artClass: 'nft-pixel',
+    collection: 'Pixel Royals',
+    rarity: 'Epický',
     price: 3400,
     change: -1.2
+  },
+  {
+    id: 'neonFox',
+    name: 'Neon Fox #017',
+    symbol: 'NFT',
+    icon: '🦊',
+    class: 'nft',
+    artClass: 'nft-fox',
+    collection: 'Neon Wildlife',
+    rarity: 'Vzácný',
+    price: 5200,
+    change: 4.2
+  },
+  {
+    id: 'astralDragon',
+    name: 'Astral Dragon #009',
+    symbol: 'NFT',
+    icon: '🐉',
+    class: 'nft',
+    artClass: 'nft-dragon',
+    collection: 'Astral Beasts',
+    rarity: 'Legendární',
+    price: 14600,
+    change: 7.1
+  },
+  {
+    id: 'cyberLotus',
+    name: 'Cyber Lotus #031',
+    symbol: 'NFT',
+    icon: '🪷',
+    class: 'nft',
+    artClass: 'nft-lotus',
+    collection: 'Cyber Botanica',
+    rarity: 'Epický',
+    price: 6700,
+    change: -1.6
+  },
+  {
+    id: 'voidSamurai',
+    name: 'Void Samurai #077',
+    symbol: 'NFT',
+    icon: '🥷',
+    class: 'nft',
+    artClass: 'nft-samurai',
+    collection: 'Void Legends',
+    rarity: 'Legendární',
+    price: 11900,
+    change: 3.8
   }
 ];
 const properties = [
@@ -126,6 +180,24 @@ const earningJobs = [
     description: 'Splň speciální výzvu simulovaného trhu.',
     reward: 900,
     action: 'Splnit výzvu'
+  },
+  {
+    name: 'Grafický návrh',
+    description: 'Připrav vizuální návrh pro herní startup.',
+    reward: 700,
+    action: 'Odevzdat návrh'
+  },
+  {
+    name: 'Městský rozvoz',
+    description: 'Doruč virtuální zásilku přes neonové město.',
+    reward: 500,
+    action: 'Doručit'
+  },
+  {
+    name: 'Audit portfolia',
+    description: 'Zkontroluj investiční plán herního klienta.',
+    reward: 1500,
+    action: 'Dokončit audit'
   }
 ];
 const earningUpgrades = [
@@ -156,6 +228,7 @@ const defaultState = () => ({
   holdings: {},
   owned: [],
   upgrades: {},
+  dailyClaimedOn: '',
   history: [{text:'Startovní bonus',amount:START,kind:'in',time:Date.now()}],
   earned: 0
 });
@@ -168,6 +241,12 @@ function load() {
         savedState.upgrades && typeof savedState.upgrades === 'object'
           ? savedState.upgrades
           : {};
+      savedState.dailyClaimedOn =
+        typeof savedState.dailyClaimedOn === 'string'
+          ? savedState.dailyClaimedOn
+          : '';
+      savedState.earned =
+        Number.isFinite(savedState.earned) ? savedState.earned : 0;
       return savedState;
     }
   } catch (error) {}
@@ -213,6 +292,20 @@ function earningMultiplier() {
   );
 }
 
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function dailyRent() {
+  return state.owned.reduce(
+    (sum, id) => sum + properties.find(property => property.id === id).rent,
+    0
+  );
+}
+
 function toast(message) {
   const element = document.getElementById('toast');
   element.textContent = message;
@@ -228,15 +321,29 @@ function record(text, amount, kind) {
 }
 
 function assetHTML(asset) {
+  const isNft = asset.class === 'nft';
   const changeColor = asset.change >= 0 ? 'var(--green)' : 'var(--red)';
   const changeIcon = asset.change >= 0 ? '↗ +' : '↘ ';
+  let cardClass = 'asset';
+  const coinClass = isNft
+    ? 'coin nft nft-art'
+    : `coin ${asset.class}`;
+  const subtitle = isNft
+    ? `<div class="nft-meta"><small>${asset.collection}</small><span class="nft-rarity">${asset.rarity}</span></div>`
+    : `<small>${asset.symbol} · simulovaná cena</small>`;
+
+  if (isNft) {
+    cardClass += ` nft-card ${asset.artClass}`;
+  } else if (asset.class === 'btc' || asset.class === 'eth') {
+    cardClass += ` crypto-card ${asset.class}-card`;
+  }
 
   return `
-    <div class="asset" onclick="openAsset('${asset.id}')">
-      <div class="coin ${asset.class}">${asset.icon}</div>
+    <div class="${cardClass}" onclick="openAsset('${asset.id}')">
+      <div class="${coinClass}">${asset.icon}</div>
       <div class="asset-info">
         <b>${asset.name}</b>
-        <small>${asset.symbol} · simulovaná cena</small>
+        ${subtitle}
       </div>
       <div class="price">${money(asset.price)}<small style="color:${changeColor}">${changeIcon}${asset.change.toFixed(1)} %</small></div>
     </div>
@@ -332,8 +439,29 @@ function openModal(type, id) {
     document.getElementById('modalTitle').textContent = 'Vydělat kredity';
     const multiplier = earningMultiplier();
     const bonusPercent = Math.round((multiplier - 1) * 100);
+    const dailyReward = Math.round(2500 * multiplier);
+    const dailyClaimed = state.dailyClaimedOn === localDateKey();
+    const rent = dailyRent();
     content.innerHTML =
       `<p class="muted">Vyber si herní úkol a získej fiktivní odměnu. Bonus z upgradů: +${bonusPercent} %.</p>` +
+      `
+        <div class="panel daily-reward">
+          <h3>🎁 Denní bonus</h3>
+          <p class="muted">${dailyClaimed
+            ? 'Dnešní bonus už máš vybraný. Vrať se zítra pro další.'
+            : 'Přihlas se každý den a vyzvedni si odměnu.'}</p>
+          <button class="primary" onclick="claimDailyReward()" ${dailyClaimed ? 'disabled' : ''}>
+            ${dailyClaimed ? 'Dnešní bonus vybrán ✓' : `Vybrat bonus · ${money(dailyReward)}`}
+          </button>
+        </div>
+        <div class="panel rent-income">
+          <h3>🏠 Pasivní příjem z nájmů</h3>
+          <p class="muted">${rent
+            ? `Tvoje nemovitosti vydělávají ${money(rent)} každou minutu.`
+            : 'Kup nemovitost a získávej herní kredity každou minutu.'}</p>
+          <button class="secondary" onclick="closeModal();showPage('property')">Spravovat nemovitosti</button>
+        </div>
+      ` +
       earningJobs.map(job => {
         const reward = Math.round(job.reward * multiplier);
         return `
@@ -376,8 +504,21 @@ function openModal(type, id) {
 
   if (type === 'asset') {
     const asset = assets.find(item => item.id === id);
+    const nftShowcase = asset.class === 'nft'
+      ? `
+        <div class="nft-showcase ${asset.artClass}">
+          <span class="nft-showcase-tag">DIGITÁLNÍ SBĚRATELSKÝ KOUSEK</span>
+          <span class="nft-showcase-icon">${asset.icon}</span>
+          <div class="nft-showcase-meta">
+            <span>${asset.collection}</span>
+            <span class="nft-rarity">${asset.rarity}</span>
+          </div>
+        </div>
+      `
+      : '';
     document.getElementById('modalTitle').textContent = asset.name;
     content.innerHTML =
+      nftShowcase +
       `<div class="stat"><small>Aktuální simulovaná cena</small><b>${money(asset.price)}</b></div>` +
       '<label>Kolik $ chceš investovat?</label>' +
       `<input id="buyAmount" type="number" min="1" max="${state.cash}" placeholder="Např. 5000">` +
@@ -397,6 +538,23 @@ function earn(amount, activity = 'Herní odměna') {
   closeModal();
   render();
   toast('+' + money(amount) + ' připsáno!');
+}
+
+function claimDailyReward() {
+  const today = localDateKey();
+  if (state.dailyClaimedOn === today) {
+    toast('Dnešní bonus už máš vybraný.');
+    return;
+  }
+
+  const reward = Math.round(2500 * earningMultiplier());
+  state.dailyClaimedOn = today;
+  state.cash += reward;
+  state.earned += reward;
+  record('Denní bonus', reward, 'in');
+  closeModal();
+  render();
+  toast('Denní bonus +' + money(reward) + ' připsán!');
 }
 
 function buyUpgrade(id) {

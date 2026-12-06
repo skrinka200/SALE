@@ -1,11 +1,11 @@
 
-const CACHE_NAME = "NEON-v13";
+const CACHE_NAME = "NEON-v18";
 
 const FILES = [
     "./",
     "./index.html",
     "./style.css",
-    "./app.js?v=13",
+    "./app.js?v=18",
     "./neon_capital.html",
     "./manifest.json",
     "./icon-192.png",

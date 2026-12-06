@@ -1,63 +1,193 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090d18">
-<title>NEON CAPITAL — Simulator</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="stylesheet" href="./style.css">
-<script src="./app.js?v=6" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <title>NEON CAPITAL — Simulator</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js?v=13" defer></script>
 </head>
 <body>
-<div class="app">
-  <header class="top"><div class="brand"><div class="logo">✦</div> NEON CAPITAL</div><div class="avatar" id="avatar">P</div></header>
-  <main>
-    <section class="page active" id="home">
-      <p class="greeting" id="greeting">Vítej zpět, investore 👋</p><h1>Tvoje finance</h1>
-      <div class="balance-card"><div class="balance-label">Celkový majetek</div><div class="balance" id="totalBalance">100 000 <small>$</small></div><div class="balance-foot"><span>Fiktivní herní kredity</span><span class="change" id="dailyChange">↗ +0,0 % dnes</span></div></div>
-      <div class="quick">
-        <button onclick="openModal('earn')"><span class="ico">⚡</span><span>Vydělat</span></button>
-        <button onclick="openModal('buy')"><span class="ico">₿</span><span>Koupit</span></button>
-        <button onclick="showPage('portfolio')"><span class="ico">▥</span><span>Portfolio</span></button>
-        <button onclick="showPage('property')"><span class="ico">⌂</span><span>Reality</span></button>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">✦</div>
+        NEON CAPITAL
       </div>
-      <div class="section-head"><h2>Trh právě teď</h2><button onclick="showPage('market')">Celý trh →</button></div>
-      <div class="market" id="homeMarket"></div>
-      <div class="section-head"><h2>Poslední aktivita</h2><button onclick="showPage('activity')">Historie →</button></div>
-      <div class="panel" id="homeHistory"></div>
-    </section>
-    <section class="page" id="market">
-      <p class="greeting">Virtuální burza</p><h1>Tržiště</h1>
-      <div class="panel"><h3>📈 Ceny se mění</h3><p class="muted">Nakupuj a prodávej herní aktiva. Ceny se v simulaci průběžně mění.</p><svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7e8bff" stop-opacity=".4"/><stop offset="1" stop-color="#7e8bff" stop-opacity="0"/></linearGradient></defs><path id="chartArea" fill="url(#area)" d="M0 75 L35 62 L70 68 L105 35 L140 49 L175 25 L210 42 L245 15 L280 30 L320 8 L320 100 L0 100Z"/><path id="chartLine" d="M0 75 L35 62 L70 68 L105 35 L140 49 L175 25 L210 42 L245 15 L280 30 L320 8" fill="none" stroke="#9ba5ff" stroke-width="3" stroke-linecap="round"/></svg></div>
-      <div class="market" id="marketList"></div>
-    </section>
-    <section class="page" id="portfolio">
-      <p class="greeting">Přehled tvých aktiv</p><h1>Portfolio</h1>
-      <div class="grid2"><div class="stat"><small>Hodnota aktiv</small><b id="assetValue">0 $</b></div><div class="stat"><small>Volné kredity</small><b id="cashValue">0 $</b></div></div>
-      <div class="section-head"><h2>Moje investice</h2></div><div class="panel" id="holdings"></div>
-    </section>
-    <section class="page" id="property">
-      <p class="greeting">Virtuální realitní kancelář</p><h1>Nemovitosti</h1>
-      <div class="panel"><h3>🏙️ Buduj svoje impérium</h3><p class="muted">Kupuj fiktivní nemovitosti. Každá vlastněná budova ti každou minutu přidá malý bonus v herních kreditech.</p></div>
-      <div id="propertyList" class="panel"></div>
-    </section>
-    <section class="page" id="activity">
-      <p class="greeting">Všechny pohyby na účtu</p><h1>Aktivita</h1><div class="panel" id="allHistory"></div>
-      <button class="secondary" style="width:100%;margin-top:8px" onclick="resetGame()">Resetovat hru</button>
-    </section>
-  </main>
-  <p class="notice">NEON CAPITAL je pouze herní simulátor. Dolary, bitcoin, NFT i nemovitosti jsou fiktivní. Nemají skutečnou peněžní hodnotu a nelze je směnit za peníze.</p>
-</div>
-<nav class="nav"><div class="nav-inner">
-<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span><span>Domů</span></button>
-<button data-page="market" onclick="showPage('market')"><span>↗</span><span>Trh</span></button>
-<button data-page="portfolio" onclick="showPage('portfolio')"><span>▥</span><span>Portfolio</span></button>
-<button data-page="property" onclick="showPage('property')"><span>⌂</span><span>Reality</span></button>
-<button data-page="activity" onclick="showPage('activity')"><span>◷</span><span>Aktivita</span></button>
-</div></nav>
-<div class="toast" id="toast"></div>
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-top"><h3 id="modalTitle">Vydělat kredity</h3><button class="close" onclick="closeModal()">×</button></div><div id="modalContent"></div></div></div>
+      <div class="avatar" id="avatar">P</div>
+    </header>
+
+    <main>
+      <section class="page active" id="home">
+        <p class="greeting" id="greeting">Vítej zpět, investore 👋</p>
+        <h1>Tvoje finance</h1>
+
+        <div class="balance-card">
+          <div class="balance-label">Volné kredity</div>
+          <div class="balance" id="cashBalance">100 000 <small>$</small></div>
+          <div class="balance-foot">
+            <span>Fiktivní herní kredity</span>
+            <span class="change" id="dailyChange">↗ +0,0 % dnes</span>
+          </div>
+        </div>
+
+        <div class="quick">
+          <button onclick="openModal('earn')">
+            <span class="ico">⚡</span>
+            <span>Vydělat</span>
+          </button>
+          <button onclick="openModal('upgrades')">
+            <span class="ico">⚙</span>
+            <span>Upgrady</span>
+          </button>
+          <button onclick="openModal('buy')">
+            <span class="ico">₿</span>
+            <span>Koupit</span>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h2>Trh právě teď</h2>
+          <button onclick="showPage('market')">Celý trh →</button>
+        </div>
+        <div class="market" id="homeMarket"></div>
+
+        <div class="section-head">
+          <h2>Poslední aktivita</h2>
+          <button onclick="showPage('activity')">Historie →</button>
+        </div>
+        <div class="panel" id="homeHistory"></div>
+      </section>
+
+      <section class="page" id="market">
+        <p class="greeting">Virtuální burza</p>
+        <h1>Tržiště</h1>
+
+        <div class="panel">
+          <h3>📈 Ceny se mění</h3>
+          <p class="muted">Nakupuj a prodávej herní aktiva. Ceny se v simulaci průběžně mění.</p>
+          <svg
+            class="chart"
+            viewBox="0 0 320 100"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#7e8bff" stop-opacity=".4" />
+                <stop offset="1" stop-color="#7e8bff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              id="chartArea"
+              fill="url(#area)"
+              d="M0 75 L35 62 L70 68 L105 35 L140 49 L175 25 L210 42 L245 15 L280 30 L320 8 L320 100 L0 100Z"
+            />
+            <path
+              id="chartLine"
+              d="M0 75 L35 62 L70 68 L105 35 L140 49 L175 25 L210 42 L245 15 L280 30 L320 8"
+              fill="none"
+              stroke="#9ba5ff"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div class="market" id="marketList"></div>
+      </section>
+
+      <section class="page" id="portfolio">
+        <p class="greeting">Přehled tvých aktiv</p>
+        <h1>Portfolio</h1>
+
+        <div class="grid2">
+          <div class="stat">
+            <small>Hodnota aktiv</small>
+            <b id="assetValue">0 $</b>
+          </div>
+          <div class="stat">
+            <small>Volné kredity</small>
+            <b id="cashValue">0 $</b>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Moje investice</h2>
+        </div>
+        <div class="panel" id="holdings"></div>
+      </section>
+
+      <section class="page" id="property">
+        <p class="greeting">Virtuální realitní kancelář</p>
+        <h1>Nemovitosti</h1>
+
+        <div class="panel">
+          <h3>🏙️ Buduj svoje impérium</h3>
+          <p class="muted">
+            Kupuj a prodávej fiktivní nemovitosti. Každá vlastněná budova ti
+            každou minutu přidá malý bonus v herních kreditech.
+          </p>
+        </div>
+        <div id="propertyList" class="panel"></div>
+      </section>
+
+      <section class="page" id="activity">
+        <p class="greeting">Všechny pohyby na účtu</p>
+        <h1>Aktivita</h1>
+        <div class="panel" id="allHistory"></div>
+        <button
+          class="secondary"
+          style="width:100%;margin-top:8px"
+          onclick="resetGame()"
+        >
+          Resetovat hru
+        </button>
+      </section>
+    </main>
+
+    <p class="notice">
+      NEON CAPITAL je pouze herní simulátor. Dolary, bitcoin, NFT i nemovitosti
+      jsou fiktivní. Nemají skutečnou peněžní hodnotu a nelze je směnit za peníze.
+    </p>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="active" data-page="home" onclick="showPage('home')">
+        <span>⌂</span>
+        <span>Domů</span>
+      </button>
+      <button data-page="market" onclick="showPage('market')">
+        <span>↗</span>
+        <span>Trh</span>
+      </button>
+      <button data-page="portfolio" onclick="showPage('portfolio')">
+        <span>▥</span>
+        <span>Portfolio</span>
+      </button>
+      <button data-page="property" onclick="showPage('property')">
+        <span>⌂</span>
+        <span>Reality</span>
+      </button>
+      <button data-page="activity" onclick="showPage('activity')">
+        <span>◷</span>
+        <span>Aktivita</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-top">
+        <h3 id="modalTitle">Vydělat kredity</h3>
+        <button class="close" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
 
 </body>
 </html>
